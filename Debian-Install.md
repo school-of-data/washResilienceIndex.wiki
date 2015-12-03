@@ -23,9 +23,13 @@ The current version of node.js requested by opendatacensus is 4.1
 Installing Postgresql:
 `# apt install postgresql-9.4`
 
+As an example, we will run the OpenDataCensus app with the **opendatacensus** user. This will also be the name of the postgresql user. If you wish you can use other names to the system user and postgresql user, but you will need to correctly set the names on the config files.
+
 [First Steps](https://wiki.postgresql.org/wiki/First_steps)
 
-First connect/login as root:
+First connect/login as root, and then `su` to **postgresql** user
+
+    $ su
     # su - postgres
     $ psql
     postgres=# help
@@ -34,9 +38,9 @@ Create a schema called **opendatacensus** in the default database called postgre
 
     postgres=# CREATE SCHEMA opendatacensus;
 
-Create a role (user) with password
+Create a role (user) with password. Here we will name the role (user) as **opendatacensus**
 
-    postgres=# CREATE USER xxx PASSWORD 'yyy';
+    postgres=# CREATE USER opendatacensus PASSWORD 'yyy';
 
 Grant privileges (like the ability to create tables) on new schema to new role
 
@@ -46,7 +50,7 @@ Grant privileges (like the ability to insert) to tables in the new schema to the
 
     postgres=# GRANT ALL ON ALL TABLES IN SCHEMA test TO xxx;
 
-Grant privilege to create tables to the xxx user:
+Grant privilege to create databases to the xxx user:
 
     ALTER ROLE xxx CREATEDB;
 
@@ -56,15 +60,39 @@ Disconnect
 
 Became a standard user.
 
-The default authentication mode is set to 'ident' which means a given Linux user xxx can only connect as the postgres 
-user xxx.
+    $ exit
+    # exit
 
-    su - xxx
+# Setting up _nginx_ as reverse proxy to node/npm [optional]
+If you want the OpenDataCensus app to run on the port 80, the best way is to use a reverse proxy setup instead of running node directly on the 80 port. Here we will use nginx as the reverse proxy. The default port for opendatacensus is 5000.
 
-Login from xxx user in shell to default postgres db
+## Installing nginx
 
-    xxx$ psql -d postgres
+> Not yet working ....
 
-Create a table test in schema test
+`apt install -y nginx-light`
+
+# nginx reverse_proxy setup
+
+Edit the `/etc/nginx/sites-enabled/default` file with these contents, changing any values as required:
+
+    server {
+        listen 80;
+        server_name phili.okfn.diraol.eng.br system.okfn.diraol.eng.br;
+        access_log /var/log/nginx/foo.log;
+        
+        location / {
+            proxy_pass http://127.0.0.1:5000/;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection 'upgrade';
+            proxy_set_header Host $host;
+            proxy_cache_bypass $http_upgrade;
+            #proxy_set_header X-Real-IP $remote_addr;
+            #proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            #proxy_set_header Host $http_host;
+            #proxy_redirect off;
+        }
+    }
 
 
