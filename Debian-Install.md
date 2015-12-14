@@ -4,7 +4,7 @@
 Before setting up the opendatacensus requested packages, we need to install some general system packages:
 
 * curl
-* build-essentials (To compile and install native addons from npm)
+* build-essential (To compile and install native addons from npm)
 * git
 
 `# apt install -y curl build-essential git`
