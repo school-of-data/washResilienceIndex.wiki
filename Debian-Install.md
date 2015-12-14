@@ -7,7 +7,7 @@ Before setting up the opendatacensus requested packages, we need to install some
 * build-essentials (To compile and install native addons from npm)
 * git
 
-`# apt install -y curl build-essentials git`
+`# apt install -y curl build-essential git`
 
 # Installing node.js
 The current version of node.js requested by opendatacensus is 4.1
